@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نِبراس تك | Nibras Tech</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --card: #182232;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #0ea5e9;
+      --gold: #f59e0b;
+      --success: #10b981;
+      --border: rgba(255,255,255,0.1);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.65; overflow-x: hidden; }
+
+    .welcome-toast {
+      position: fixed; inset: 0; z-index: 999;
+      background: rgba(11, 15, 23, 0.92); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .welcome-card {
+      max-width: 480px; width: 100%; background: var(--surface);
+      border: 1px solid var(--gold); border-radius: 20px; padding: 30px; text-align: center;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+    }
+    .welcome-card i { font-size: 2.6rem; color: var(--gold); margin-bottom: 12px; }
+    .welcome-card h2 { font-size: 1.5rem; margin-bottom: 8px; }
+    .welcome-card p { color: var(--muted); margin-bottom: 20px; font-size: 0.95rem; }
+
+    .promo-bar {
+      background: linear-gradient(90deg, #0284c7, #0369a1);
+      color: #fff; text-align: center; padding: 6px 12px; font-size: 0.82rem; font-weight: 700;
+    }
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(11, 15, 23, 0.95); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      max-width: 1280px; margin: auto; padding: 12px 16px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .brand { font-size: 1.25rem; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+    .brand i { color: var(--accent); }
+    .brand span { color: var(--gold); }
+
+    .tabs-bar {
+      max-width: 1280px; margin: auto; padding: 0 16px 12px;
+      display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+    }
+    .tabs-bar::-webkit-scrollbar { display: none; }
+
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 0.86rem;
+      display: inline-flex; align-items: center; gap: 6px; transition: 0.2s; white-space: nowrap;
+    }
+    .btn:hover, .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-gold { background: var(--gold); color: #0b0f17; border-color: var(--gold); }
+    .btn-success { background: var(--success); color: #06281e; border-color: var(--success); }
+    .badge {
+      background: var(--gold); color: #0b0f17; border-radius: 999px;
+      padding: 1px 7px; font-size: 0.74rem; font-weight: 900;
+    }
+
+    .views-slider {
+      display: flex; width: 100%; overflow-x: auto;
+      scroll-snap-type: x mandatory; scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+    .views-slider::-webkit-scrollbar { display: none; }
+    .view-slide {
+      flex: 0 0 100%; width: 100%; scroll-snap-align: start;
+      padding: 20px 16px 70px; min-height: 75vh;
+    }
+    .inner { max-width: 1280px; margin: auto; }
+
+    .about-mini {
+      background: var(--surface); border: 1px solid var(--border);
+      border-right: 4px solid var(--accent); border-radius: 14px;
+      padding: 16px 20px; margin-bottom: 20px;
+    }
+    .about-mini h3 { font-size: 1.05rem; color: var(--accent); margin-bottom: 4px; }
+    .about-mini p { color: #cbd5e1; font-size: 0.92rem; }
+
+    .academic-grid {
+      display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; margin-bottom: 22px;
+    }
+    @media (max-width: 820px) {
+      .academic-grid { grid-template-columns: 1fr; }
+    }
+    .team-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-right: 4px solid #e11d48; border-radius: var(--radius); padding: 20px;
+    }
+    .team-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .team-head h3 { font-size: 1.12rem; font-weight: 800; }
+    .team-head span { color: var(--gold); font-size: 0.88rem; font-weight: 700; }
+    .team-list { list-style: none; }
+    .team-list li {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 6px; border-bottom: 1px dashed rgba(255,255,255,0.12);
+      font-size: 0.98rem; font-weight: 700;
+    }
+    .team-list li:last-child { border-bottom: none; }
+    .team-num {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: rgba(14,165,233,0.16); color: var(--accent);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 900; flex-shrink: 0;
+    }
+
+    .supervisor-card {
+      background: var(--card); border: 1px solid rgba(14,165,233,0.45);
+      border-radius: var(--radius); padding: 20px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+    .supervisor-card .sup-label { color: var(--accent); font-size: 0.88rem; font-weight: 800; margin-bottom: 6px; }
+    .supervisor-card .sup-name { font-size: 1.55rem; font-weight: 900; color: #fff; margin-bottom: 6px; }
+    .supervisor-card .sup-role { color: var(--muted); font-size: 0.9rem; line-height: 1.7; }
+    .supervisor-meta {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      padding-top: 12px; border-top: 1px solid var(--border);
+      font-size: 0.86rem; font-weight: 700; color: #e2e8f0;
+    }
+    .supervisor-meta span i { color: var(--gold); margin-left: 5px; }
+
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(14,165,233,0.28), rgba(19,26,38,0.95)),
+                  url('https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=1200&q=80') center/cover;
+      border: 1px solid var(--border); border-radius: 20px; padding: 48px 24px; margin-bottom: 24px;
+    }
+    .hero-banner h1 { font-size: clamp(1.6rem, 4vw, 2.6rem); font-weight: 900; margin-bottom: 10px; }
+    .hero-banner p { max-width: 680px; color: #e2e8f0; margin-bottom: 18px; }
+    .hub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+    .hub-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; cursor: pointer; transition: 0.25s;
+    }
+    .hub-card:hover { transform: translateY(-4px); border-color: var(--gold); }
+    .hub-card i { font-size: 1.8rem; color: var(--gold); margin-bottom: 10px; }
+    .hub-card h3 { margin-bottom: 4px; }
+    .hub-card p { color: var(--muted); font-size: 0.88rem; }
+
+    .section-head {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      margin-bottom: 18px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; display: flex; flex-direction: column; transition: 0.2s;
+    }
+    .card:hover { transform: translateY(-3px); border-color: rgba(245,158,11,0.5); }
+
+    .media { position: relative; height: 210px; background: #0e1520; overflow: hidden; }
+    .media img.bg-photo {
+      width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease;
+    }
+    .card:hover .media img.bg-photo { transform: scale(1.04); }
+    .tag {
+      position: absolute; top: 10px; right: 10px; z-index: 3; background: rgba(11,15,23,0.88);
+      border: 1px solid var(--border); padding: 2px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+    }
+    .model-chip {
+      position: absolute; bottom: 10px; left: 10px; z-index: 3;
+      background: rgba(11,15,23,0.88); border: 1px solid rgba(245,158,11,0.55);
+      color: #fde68a; padding: 2px 9px; border-radius: 8px; font-size: 0.72rem; font-weight: 700;
+    }
+    .body { padding: 14px; display: flex; flex-direction: column; flex: 1; gap: 8px; }
+    .specs { display: flex; gap: 6px; flex-wrap: wrap; color: var(--muted); font-size: 0.78rem; }
+    .specs span { background: rgba(255,255,255,0.06); padding: 2px 8px; border-radius: 6px; }
+    .pricing-note { font-size: 0.78rem; color: #cbd5e1; }
+    .price-row { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border); }
+    .price { font-size: 1.15rem; font-weight: 900; color: var(--gold); }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+    .modal {
+      display: none; position: fixed; inset: 0; z-index: 300;
+      background: rgba(0,0,0,0.78); backdrop-filter: blur(5px);
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;
+    }
+    .sandbox-badge {
+      background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.4);
+      color: #6ee7b7; padding: 8px 12px; border-radius: 10px; font-size: 0.82rem; margin-bottom: 12px;
+    }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .input {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 11px; outline: none; font-size: 0.88rem;
+    }
+    .pay-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 12px 0; }
+    .pay-opt {
+      border: 1px solid var(--border); border-radius: 10px; padding: 9px; cursor: pointer;
+      text-align: center; font-weight: 700; font-size: 0.84rem; background: var(--bg);
+    }
+    .pay-opt.active { border-color: var(--gold); color: var(--gold); }
+    .receipt {
+      display: none; margin-top: 12px; padding: 14px; border-radius: 12px;
+      background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.4); font-size: 0.9rem;
+    }
+    .toast {
+      position: fixed; bottom: 18px; left: 18px; z-index: 400;
+      background: var(--surface); border: 1px solid var(--gold); color: var(--text);
+      padding: 10px 16px; border-radius: 12px; font-size: 0.86rem; font-weight: 700;
+      display: none; box-shadow: 0 12px 24px rgba(0,0,0,0.4);
+    }
+    .swipe-hint { text-align: center; color: var(--muted); font-size: 0.8rem; margin-bottom: 14px; }
+  </style>
+</head>
+<body>
+
+  <div class="welcome-toast" id="welcome-modal">
+    <div class="welcome-card">
+      <i class="fa-solid fa-microchip"></i>
+      <h2>مرحباً بكم في نِبراس تك</h2>
+      <p>منصة إلكترونيات وإكسسوارات تقنية وخدمات ضمان متكاملة. اسحب لليمين أو اليسار للتنقل بين الوجهات.</p>
+      <button class="btn btn-gold" style="width:100%;justify-content:center;padding:12px;" onclick="closeWelcome()">
+        ابدأ التصفح الآن <i class="fa-solid fa-arrow-left"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="promo-bar">نِبراس تك (Nibras Tech) • دفع افتراضي مجاني (Sandbox) • إعداد: أشرف ملفي</div>
+
+  <header>
+    <div class="nav">
+      <div class="brand"><i class="fa-solid fa-microchip"></i> نِبراس تك <span>Nibras Tech</span></div>
+      <button class="btn btn-gold" onclick="openCart()">
+        <i class="fa-solid fa-cart-shopping"></i> السلة <span class="badge" id="cart-count">0</span>
+      </button>
+    </div>
+    <nav class="tabs-bar">
+      <button class="btn active" id="nav-0" onclick="goSlide(0)">عن المشروع</button>
+      <button class="btn" id="nav-1" onclick="goSlide(1)">الرئيسية</button>
+      <button class="btn" id="nav-2" onclick="goSlide(2)">الأجهزة الرئيسية</button>
+      <button class="btn" id="nav-3" onclick="goSlide(3)">الإكسسوارات</button>
+      <button class="btn" id="nav-4" onclick="goSlide(4)">الخدمات والضمانات</button>
+    </nav>
+  </header>
+
+  <main class="views-slider" id="slider">
+    <!-- الوجهة الأولى: بيانات المشروع والفريق -->
+    <section class="view-slide">
+      <div class="inner">
+        <div class="about-mini">
+          <h3><i class="fa-solid fa-circle-info"></i> نبذة مختصرة عن المتجر</h3>
+          <p>متجر <b>نِبراس تك (Nibras Tech)</b> منصة إلكترونية متكاملة متخصصة في الأجهزة الذكية، الإكسسوارات التقنية، وخدمات الضمان والدعم الفني، وتضم تجربة تسوق تفاعلية مع سلة مشتريات، حساب ضريبة وخصومات، ونظام دفع افتراضي مجاني (Sandbox) لإصدار الإيصالات.</p>
+        </div>
+
+        <div class="academic-grid">
+          <div class="team-card">
+            <div class="team-head">
+              <h3>إعداد الطلاب</h3>
+              <span>المستوى الثالث</span>
+            </div>
+            <ul class="team-list">
+              <li><span class="team-num">1</span> أشرف قايد علي سعيد ملفي</li>
+              <li><span class="team-num">2</span> رمزي عبده محمد محمد الفضلي</li>
+              <li><span class="team-num">3</span> مختار علي أحمد ثابت صريم</li>
+              <li><span class="team-num">4</span> أسيد سمير أحمد عبد الرزاق السماوي</li>
+              <li><span class="team-num">5</span> مصطفى محي الدين ثابت عامر</li>
+            </ul>
+          </div>
+
+          <div class="supervisor-card">
+            <div>
+              <div class="sup-label">إشراف أستاذ المقرر</div>
+              <div class="sup-name">د. حسين الشعري</div>
+              <div class="sup-role">
+                أستاذ مقرر الأعمال الإلكترونية<br/>
+                كلية العلوم الإدارية - جامعة ذمار
+              </div>
+            </div>
+            <div class="supervisor-meta">
+              <span><i class="fa-solid fa-calendar-check"></i> العام الجامعي: 2026 م</span>
+              <span><i class="fa-solid fa-clock"></i> العرض: يوم الأربعاء</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="text-align:center;">
+          <button class="btn btn-gold" style="padding:11px 26px;" onclick="goSlide(1)">
+            الدخول إلى واجهة المتجر الرئيسية <i class="fa-solid fa-arrow-left"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- الوجهة الثانية: الرئيسية -->
+    <section class="view-slide">
+      <div class="inner">
+        <div class="hero-banner">
+          <h1>تقنية تواكب العمل والإبداع اليومي</h1>
+          <p>أجهزة محمولة، سماعات احترافية، شواحن GaN، وباقات حماية وضمان ممتد في تجربة تسوق سريعة ومؤمنة.</p>
+          <button class="btn btn-gold" onclick="goSlide(2)">تصفح الأجهزة الآن</button>
+        </div>
+
+        <div class="swipe-hint"><i class="fa-solid fa-arrows-left-right"></i> اسحب لليمين أو اليسار للانتقال بين الوجهات، ومرر للأسفل داخل كل وجهة</div>
+
+        <div class="hub-grid">
+          <div class="hub-card" onclick="goSlide(2)">
+            <i class="fa-solid fa-laptop"></i>
+            <h3>الأجهزة الرئيسية</h3>
+            <p>لابتوبات، أجهزة لوحية، شاشات، وكاميرات بمواصفات واضحة.</p>
+          </div>
+          <div class="hub-card" onclick="goSlide(3)">
+            <i class="fa-solid fa-headphones"></i>
+            <h3>الإكسسوارات التقنية</h3>
+            <p>سماعات، لوحات مفاتيح، شواحن سريعة، وحقائب حماية.</p>
+          </div>
+          <div class="hub-card" onclick="goSlide(4)">
+            <i class="fa-solid fa-shield-halved"></i>
+            <h3>الخدمات والضمانات</h3>
+            <p>ضمان ممتد، صيانة سريعة، تركيب، ونقل بيانات آمن.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- الوجهة الثالثة: الأجهزة الرئيسية -->
+    <section class="view-slide">
+      <div class="inner">
+        <div class="section-head">
+          <h2><i class="fa-solid fa-laptop" style="color:var(--gold);"></i> الأجهزة الرئيسية</h2>
+          <button class="btn" onclick="goSlide(3)">التالي: الإكسسوارات <i class="fa-solid fa-arrow-left"></i></button>
+        </div>
+        <div class="grid" id="grid-devices"></div>
+      </div>
+    </section>
+
+    <!-- الوجهة الرابعة: الإكسسوارات -->
+    <section class="view-slide">
+      <div class="inner">
+        <div class="section-head">
+          <h2><i class="fa-solid fa-headphones" style="color:var(--gold);"></i> الإكسسوارات التقنية</h2>
+          <button class="btn" onclick="goSlide(4)">التالي: الخدمات والضمانات <i class="fa-solid fa-arrow-left"></i></button>
+        </div>
+        <div class="grid" id="grid-accessories"></div>
+      </div>
+    </section>
+
+    <!-- الوجهة الخامسة: الخدمات والضمانات -->
+    <section class="view-slide">
+      <div class="inner">
+        <div class="section-head">
+          <h2><i class="fa-solid fa-shield-halved" style="color:var(--gold);"></i> الخدمات والضمانات</h2>
+          <button class="btn" onclick="goSlide(1)">العودة للرئيسية <i class="fa-solid fa-house"></i></button>
+        </div>
+        <div class="grid" id="grid-services"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="cart-modal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3>سلة المشتريات والدفع</h3>
+        <button class="btn" onclick="closeCart()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="sandbox-badge">
+        <i class="fa-solid fa-shield-halved"></i> <b>وضع الدفع المجاني الافتراضي (Sandbox Mode):</b> مخصص للتقييم الأكاديمي ولا يتم خصم أي أموال حقيقية.
+      </div>
+      <div id="cart-items"></div>
+
+      <div class="field-row">
+        <input class="input" id="coupon-input" placeholder="كود خصم تجريبي (NIBRAS10)" />
+        <button class="btn" onclick="applyCoupon()">تطبيق الكود</button>
+      </div>
+
+      <div style="margin-top:12px;font-size:0.88rem;color:var(--muted);display:flex;justify-content:space-between;">
+        <span>الضريبة التقديرية (5%):</span><span id="cart-tax">$0</span>
+      </div>
+      <div style="margin-top:4px;font-weight:800;display:flex;justify-content:space-between;">
+        <span>الإجمالي النهائي:</span><span id="cart-total" style="color:var(--gold);">$0</span>
+      </div>
+
+      <div class="pay-grid">
+        <div class="pay-opt active" onclick="pickPay(this,'دفع افتراضي مجاني (Sandbox)')">دفع مجاني (اختبار)</div>
+        <div class="pay-opt" onclick="pickPay(this,'تقسيط مرن (محاكاة)')">تقسيط مرن</div>
+        <div class="pay-opt" onclick="pickPay(this,'Apple Pay (تجريبي)')">Apple Pay</div>
+        <div class="pay-opt" onclick="pickPay(this,'Visa / Mastercard (تجريبي)')">Visa / Mastercard</div>
+      </div>
+
+      <div id="installment-box" style="display:none;margin-bottom:10px;background:var(--bg);padding:10px;border-radius:10px;border:1px solid var(--border);">
+        <label style="font-size:0.84rem;">مدة التقسيط:</label>
+        <select class="input" id="months" onchange="updateCart()" style="margin-top:6px;">
+          <option value="6">6 أشهر</option>
+          <option value="12">12 شهر</option>
+          <option value="24">24 شهر</option>
+        </select>
+        <div id="monthly-calc" style="margin-top:6px;font-size:0.86rem;color:var(--gold);"></div>
+      </div>
+
+      <div class="field-row">
+        <input class="input" id="c-name" placeholder="اسم العميل" />
+        <input class="input" id="c-phone" placeholder="رقم الجوال" />
+      </div>
+
+      <button class="btn btn-success" style="width:100%;justify-content:center;padding:11px;margin-top:12px;" onclick="checkout()">إتمام الطلب وإصدار الإيصال</button>
+      <div class="receipt" id="receipt-box"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    function techArt(kind, label, color = '#0ea5e9') {
+      const shapes = {
+        laptop: `<rect x="230" y="105" width="340" height="205" rx="14" fill="#1e293b" stroke="${color}" stroke-width="4"/>
+                 <rect x="250" y="125" width="300" height="162" rx="8" fill="#0f172a"/>
+                 <rect x="175" y="316" width="450" height="18" rx="9" fill="#334155"/>`,
+        phone: `<rect x="315" y="85" width="170" height="285" rx="26" fill="#1e293b" stroke="${color}" stroke-width="4"/>
+                <rect x="332" y="108" width="136" height="238" rx="16" fill="#0f172a"/>`,
+        tablet: `<rect x="265" y="85" width="270" height="270" rx="22" fill="#1e293b" stroke="${color}" stroke-width="4"/>
+                 <rect x="285" y="105" width="230" height="230" rx="12" fill="#0f172a"/>`,
+        monitor: `<rect x="205" y="95" width="390" height="215" rx="14" fill="#1e293b" stroke="${color}" stroke-width="4"/>
+                  <rect x="225" y="115" width="350" height="172" rx="8" fill="#0f172a"/>
+                  <rect x="372" y="310" width="56" height="34" fill="#334155"/>
+                  <rect x="325" y="340" width="150" height="12" rx="6" fill="#475569"/>`,
+        camera: `<rect x="245" y="135" width="310" height="195" rx="22" fill="#1e293b" stroke="${color}" stroke-width="4"/>
+                 <circle cx="400" cy="232" r="62" fill="#0f172a" stroke="#f59e0b" stroke-width="5"/>
+                 <circle cx="400" cy="232" r="26" fill="${color}" opacity="0.5"/>`,
+        headset: `<path d="M265 250 A135 135 0 0 1 535 250" fill="none" stroke="${color}" stroke-width="16" stroke-linecap="round"/>
+                  <rect x="235" y="220" width="48" height="92" rx="18" fill="#1e293b" stroke="#f59e0b" stroke-width="3"/>
+                  <rect x="517" y="220" width="48" height="92" rx="18" fill="#1e293b" stroke="#f59e0b" stroke-width="3"/>`,
+        keyboard: `<rect x="195" y="150" width="410" height="155" rx="18" fill="#1e293b" stroke="${color}" stroke-width="4"/>
+                   <rect x="225" y="182" width="350" height="92" rx="10" fill="#0f172a" stroke="#334155" stroke-width="2"/>`,
+        charger: `<rect x="315" y="125" width="170" height="205" rx="24" fill="#1e293b" stroke="${color}" stroke-width="4"/>
+                  <rect x="355" y="330" width="24" height="24" rx="4" fill="#f59e0b"/>
+                  <rect x="421" y="330" width="24" height="24" rx="4" fill="#f59e0b"/>`,
+        watch: `<rect x="330" y="135" width="140" height="180" rx="34" fill="#1e293b" stroke="${color}" stroke-width="4"/>
+                <rect x="350" y="155" width="100" height="140" rx="22" fill="#0f172a"/>`,
+        shield: `<path d="M400 100 L520 150 V245 C520 315 465 355 400 375 C335 355 280 315 280 245 V150 Z" fill="#1e293b" stroke="${color}" stroke-width="4"/>
+                 <path d="M355 235 L388 268 L452 204" fill="none" stroke="#10b981" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`
+      };
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+        <defs>
+          <radialGradient id="g" cx="50%" cy="48%" r="58%">
+            <stop offset="0%" stop-color="${color}" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#0e1520" stop-opacity="1"/>
+          </radialGradient>
+        </defs>
+        <rect width="800" height="450" fill="url(#g)"/>
+        ${shapes[kind] || shapes.laptop}
+        <text x="400" y="420" text-anchor="middle" fill="#cbd5e1" font-family="Arial" font-size="18" font-weight="bold">${label}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    const devices = [
+      { id: 'd1', name: 'لابتوب MacBook Pro 16', cat: 'لابتوب', price: 2290, specs: ['M3 Pro', 'RAM 32GB', 'SSD 1TB'], badge: 'معتمد', img: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80', fb: techArt('laptop', 'MACBOOK PRO 16', '#0ea5e9') },
+      { id: 'd2', name: 'لابتوب Dell XPS 15', cat: 'لابتوب', price: 1680, specs: ['OLED 4K', 'Core i9', 'SSD 1TB'], badge: 'معتمد', img: 'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=800&q=80', fb: techArt('laptop', 'DELL XPS 15', '#0ea5e9') },
+      { id: 'd3', name: 'لابتوب ألعاب ROG Strix', cat: 'لابتوب', price: 1890, specs: ['RTX 4070', '240Hz', 'RAM 32GB'], badge: 'ألعاب', img: 'https://images.unsplash.com/photo-1603302576837-37561b2e2302?auto=format&fit=crop&w=800&q=80', fb: techArt('laptop', 'ROG STRIX', '#e11d48') },
+      { id: 'd4', name: 'هاتف iPhone 16 Pro Max', cat: 'هواتف', price: 1299, specs: ['256GB', 'تيتانيوم', '5G'], badge: 'معتمد', img: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=800&q=80', fb: techArt('phone', 'IPHONE 16 PRO', '#f59e0b') },
+      { id: 'd5', name: 'هاتف Galaxy S25 Ultra', cat: 'هواتف', price: 1249, specs: ['قلم S-Pen', '512GB', '200MP'], badge: 'معتمد', img: 'https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=800&q=80', fb: techArt('phone', 'GALAXY ULTRA', '#0ea5e9') },
+      { id: 'd6', name: 'جهاز لوحي iPad Pro 12.9', cat: 'أجهزة لوحية', price: 1090, specs: ['OLED', 'M4', 'دعم القلم'], badge: 'إبداع', img: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&w=800&q=80', fb: techArt('tablet', 'IPAD PRO 12.9', '#f59e0b') },
+      { id: 'd7', name: 'جهاز لوحي Galaxy Tab S9', cat: 'أجهزة لوحية', price: 820, specs: ['AMOLED', 'مقاوم ماء', '5G'], badge: 'معتمد', img: 'https://images.unsplash.com/photo-1561154464-82e9adf32764?auto=format&fit=crop&w=800&q=80', fb: techArt('tablet', 'GALAXY TAB S9', '#0ea5e9') },
+      { id: 'd8', name: 'شاشة مكتبية 4K 27 بوصة', cat: 'شاشات', price: 540, specs: ['USB-C 90W', 'IPS', 'HDR'], badge: 'معتمد', img: 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=800&q=80', fb: techArt('monitor', '4K MONITOR 27"', '#0ea5e9') },
+      { id: 'd9', name: 'شاشة ألعاب منحنية 34 بوصة', cat: 'شاشات', price: 790, specs: ['165Hz', 'UWQHD', '1ms'], badge: 'ألعاب', img: 'https://images.unsplash.com/photo-1547119957-637f8679db1e?auto=format&fit=crop&w=800&q=80', fb: techArt('monitor', 'CURVED 34"', '#10b981') },
+      { id: 'd10', name: 'كاميرا Sony Alpha 4K', cat: 'كاميرات', price: 1450, specs: ['إطار كامل', 'تثبيت بصري', 'Wi-Fi'], badge: 'تصوير', img: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80', fb: techArt('camera', 'SONY ALPHA 4K', '#10b981') },
+      { id: 'd11', name: 'كمبيوتر مكتبي Mac Studio', cat: 'مكتبي', price: 1990, specs: ['RAM 32GB', 'SSD 512GB', 'Thunderbolt'], badge: 'أداء عالٍ', img: 'https://images.unsplash.com/photo-1587831990711-23ca6441447b?auto=format&fit=crop&w=800&q=80', fb: techArt('monitor', 'WORKSTATION PRO', '#f59e0b') },
+      { id: 'd12', name: 'وحدة ألعاب PlayStation 5 Pro', cat: 'ألعاب', price: 699, specs: ['2TB SSD', '4K 120Hz', 'HDR'], badge: 'ترفيه', img: 'https://images.unsplash.com/photo-1606813907291-d86efa9b94db?auto=format&fit=crop&w=800&q=80', fb: techArt('laptop', 'PS5 PRO', '#0ea5e9') }
+    ];
+
+    const accessories = [
+      { id: 'a1', name: 'سماعة رأس Sony ANC لاسلكية', cat: 'صوتيات', price: 290, specs: ['عزل ضوضاء', '40 ساعة'], badge: 'معتمد', img: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80', fb: techArt('headset', 'ANC HEADSET', '#0ea5e9') },
+      { id: 'a2', name: 'سماعات أذن لاسلكية Pro', cat: 'صوتيات', price: 195, specs: ['Bluetooth 5.3', 'شحن لاسلكي'], badge: 'معتمد', img: 'https://images.unsplash.com/photo-1606220588913-b3aacb4d2f46?auto=format&fit=crop&w=800&q=80', fb: techArt('headset', 'EARBUDS PRO', '#0ea5e9') },
+      { id: 'a3', name: 'لوحة مفاتيح ميكانيكية لاسلكية', cat: 'إدخال', price: 135, specs: ['مفاتيح هادئة', 'إضاءة خلفية'], badge: 'معتمد', img: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80', fb: techArt('keyboard', 'MECHANICAL KEYBOARD', '#f59e0b') },
+      { id: 'a4', name: 'ماوس احترافي لاسلكي مريح', cat: 'إدخال', price: 95, specs: ['8000 DPI', 'USB-C'], badge: 'معتمد', img: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=800&q=80', fb: techArt('keyboard', 'PRO MOUSE', '#10b981') },
+      { id: 'a5', name: 'شاحن GaN سريع 100W', cat: 'طاقة', price: 68, specs: ['3 منافذ', 'حماية حرارة'], badge: 'معتمد', img: 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80', fb: techArt('charger', 'GAN 100W', '#10b981') },
+      { id: 'a6', name: 'باور بانك 20000mAh PD', cat: 'طاقة', price: 59, specs: ['شحن سريع 65W', 'شاشة رقمية'], badge: 'سفر', img: 'https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=800&q=80', fb: techArt('charger', 'POWER BANK', '#f59e0b') },
+      { id: 'a7', name: 'ساعة ذكية رياضية GPS', cat: 'ارتداء', price: 245, specs: ['مقاومة ماء', 'مستشعر صحة'], badge: 'معتمد', img: 'https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=800&q=80', fb: techArt('watch', 'SMART WATCH', '#0ea5e9') },
+      { id: 'a8', name: 'قرص تخزين SSD خارجي 2TB', cat: 'تخزين', price: 165, specs: ['سرعة 1050MB/s', 'مقاوم صدمات'], badge: 'أداء', img: 'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=800&q=80', fb: techArt('charger', 'EXTERNAL SSD', '#0ea5e9') },
+      { id: 'a9', name: 'حقيبة لابتوب ضد الماء 16"', cat: 'حماية', price: 49, specs: ['مبطنة', 'منفذ USB'], badge: 'يومي', img: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80', fb: techArt('laptop', 'LAPTOP BAG', '#f59e0b') },
+      { id: 'a10', name: 'ميكروفون بودكاست USB احترافي', cat: 'صوتيات', price: 120, specs: ['عزل خلفية', 'حامل مكتبي'], badge: 'محتوى', img: 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=800&q=80', fb: techArt('headset', 'STUDIO MIC', '#10b981') }
+    ];
+
+    const services = [
+      { id: 's1', name: 'ضمان ممتد شامل سنتين', cat: 'ضمان', price: 120, specs: ['استبدال سريع', 'شامل الأعطال'], badge: 'قيمة مضافة', pricingNote: 'يغطي الأعطال الفنية خارج فترة الضمان الأساسية.', img: 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=800&q=80', fb: techArt('shield', 'EXTENDED WARRANTY', '#10b981') },
+      { id: 's2', name: 'باقة إعداد ونقل بيانات آمن', cat: 'خدمات', price: 45, specs: ['تشفير كامل', 'تجهيز نظام'], badge: 'خدمة فورية', pricingNote: 'مناسبة للانتقال إلى جهاز جديد دون فقدان الملفات.', img: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=800&q=80', fb: techArt('shield', 'DATA TRANSFER', '#0ea5e9') },
+      { id: 's3', name: 'فحص وصيانة وقائية سنوية', cat: 'صيانة', price: 75, specs: ['تنظيف حراري', 'تقرير فني'], badge: 'راحة بال', pricingNote: 'يحافظ على استقرار الأداء وعمر البطارية.', img: 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=800&q=80', fb: techArt('shield', 'ANNUAL CHECKUP', '#f59e0b') },
+      { id: 's4', name: 'توصيل مؤمّن لباب المنزل', cat: 'لوجستيات', price: 25, specs: ['تتبع مباشر', 'تأمين شحن'], badge: 'معتمد', pricingNote: 'تسعير يغطي النقل الآمن والتسليم المباشر.', img: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80', fb: techArt('shield', 'INSURED DELIVERY', '#10b981') },
+      { id: 's5', name: 'تركيب حماية شاشة نانو', cat: 'حماية', price: 30, specs: ['ضد الكسر', 'ضد البصمة'], badge: 'فوري', pricingNote: 'حماية فورية للشاشات ضد الخدوش والصدمات.', img: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80', fb: techArt('shield', 'SCREEN SHIELD', '#0ea5e9') },
+      { id: 's6', name: 'تحديث وتطوير RAM / SSD', cat: 'ترقية', price: 55, specs: ['تركيب فني', 'اختبار سرعة'], badge: 'أداء', pricingNote: 'يرفع سرعة الأجهزة القديمة والمحترفة.', img: 'https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&fit=crop&w=800&q=80', fb: techArt('shield', 'HARDWARE UPGRADE', '#f59e0b') },
+      { id: 's7', name: 'استعادة البيانات المفقودة', cat: 'إنقاذ', price: 110, specs: ['فحص عميق', 'سرية تامة'], badge: 'احترافي', pricingNote: 'معالجة الأقراص والملفات المحذوفة بأمان.', img: 'https://images.unsplash.com/photo-1544197151-b92ad7da29d8?auto=format&fit=crop&w=800&q=80', fb: techArt('shield', 'DATA RECOVERY', '#e11d48') },
+      { id: 's8', name: 'تهيئة شبكة منزلية Wi-Fi', cat: 'شبكات', price: 85, specs: ['تغطية شاملة', 'أمان WPA3'], badge: 'منازل', pricingNote: 'ضبط الراوترات ونقاط التقوية لمنع الانقطاع.', img: 'https://images.unsplash.com/photo-1544197151-b92ad7da29d8?auto=format&fit=crop&w=800&q=80', fb: techArt('shield', 'NETWORK SETUP', '#0ea5e9') },
+      { id: 's9', name: 'دعم فني عن بُعد سنوي', cat: 'دعم', price: 65, specs: ['24/7', 'أولوية رد'], badge: 'اشتراك', pricingNote: 'مساعدة سريعة لمشكلات النظام والبرامج.', img: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80', fb: techArt('shield', 'REMOTE SUPPORT', '#10b981') },
+      { id: 's10', name: 'فحص شامل قبل الشراء', cat: 'فحص', price: 40, specs: ['تقرير PDF', '50 نقطة فحص'], badge: 'شفافية', pricingNote: 'يمنح المشتري موثوقية فنية كاملة.', img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80', fb: techArt('shield', 'PRE-CHECK REPORT', '#f59e0b') }
+    ];
+
+    let cart = JSON.parse(localStorage.getItem('nibras_cart_v1')) || [];
+    let discountRate = 0;
+    let paymentMethod = 'دفع افتراضي مجاني (Sandbox)';
+    const allProducts = [...devices, ...accessories, ...services];
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2200);
+    }
+
+    function closeWelcome() { document.getElementById('welcome-modal').style.display = 'none'; }
+
+    function goSlide(index) {
+      const slider = document.getElementById('slider');
+      slider.scrollTo({ left: -index * slider.clientWidth, behavior: 'smooth' });
+      document.querySelectorAll('.tabs-bar .btn').forEach((b, i) => b.classList.toggle('active', i === index));
+    }
+
+    document.getElementById('slider').addEventListener('scroll', () => {
+      const slider = document.getElementById('slider');
+      const idx = Math.round(Math.abs(slider.scrollLeft) / slider.clientWidth);
+      document.querySelectorAll('.tabs-bar .btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+    });
+
+    function renderGrid(list, elId) {
+      document.getElementById(elId).innerHTML = list.map(p => `
+        <article class="card">
+          <div class="media">
+            <span class="tag">${p.cat}</span>
+            ${p.badge ? `<span class="model-chip">${p.badge}</span>` : ''}
+            <img class="bg-photo" src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='${p.fb}'" />
+          </div>
+          <div class="body">
+            <h3>${p.name}</h3>
+            <div class="specs">${p.specs.map(s => `<span>${s}</span>`).join('')}</div>
+            ${p.pricingNote ? `<p class="pricing-note">${p.pricingNote}</p>` : ''}
+            <div class="price-row">
+              <span class="price">$${p.price.toLocaleString()}</span>
+              <small style="color:var(--muted);">+5% ضريبة</small>
+            </div>
+            <div class="actions">
+              <button class="btn" onclick="addToCart('${p.id}')"><i class="fa-solid fa-plus"></i> للسلة</button>
+              <button class="btn btn-gold" onclick="buyNow('${p.id}')">شراء</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function addToCart(id) {
+      const item = allProducts.find(x => x.id === id);
+      if (!item) return;
+      const exist = cart.find(x => x.id === id);
+      if (exist) exist.qty += 1;
+      else cart.push({ ...item, qty: 1 });
+      localStorage.setItem('nibras_cart_v1', JSON.stringify(cart));
+      updateCart();
+      showToast(`تمت إضافة "${item.name}" إلى السلة`);
+    }
+
+    function buyNow(id) { cart = []; addToCart(id); openCart(); }
+    function openCart() { updateCart(); document.getElementById('cart-modal').style.display = 'flex'; }
+    function closeCart() { document.getElementById('cart-modal').style.display = 'none'; }
+
+    function applyCoupon() {
+      const code = document.getElementById('coupon-input').value.trim().toUpperCase();
+      if (code === 'NIBRAS10') {
+        discountRate = 0.1;
+        showToast('تم تطبيق كود الخصم التجريبي (10%)');
+      } else {
+        discountRate = 0;
+        showToast('الكود التجريبي المتاح هو NIBRAS10');
+      }
+      updateCart();
+    }
+
+    function pickPay(el, method) {
+      paymentMethod = method;
+      document.querySelectorAll('.pay-opt').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('installment-box').style.display = method.includes('تقسيط') ? 'block' : 'none';
+      updateCart();
+    }
+
+    function updateCart() {
+      document.getElementById('cart-count').textContent = cart.reduce((s, x) => s + x.qty, 0);
+      const rawSubtotal = cart.reduce((s, x) => s + x.price * x.qty, 0);
+      const afterDiscount = Math.round(rawSubtotal * (1 - discountRate));
+      const tax = Math.round(afterDiscount * 0.05);
+      const total = afterDiscount + tax;
+      document.getElementById('cart-tax').textContent = '$' + tax.toLocaleString();
+      document.getElementById('cart-total').textContent = '$' + total.toLocaleString();
+      document.getElementById('cart-items').innerHTML = cart.length
+        ? cart.map((x, idx) => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+            <span>${x.name} × ${x.qty}</span>
+            <span>$${(x.price * x.qty).toLocaleString()} <button class="btn" style="padding:2px 8px;" onclick="cart.splice(${idx},1);localStorage.setItem('nibras_cart_v1',JSON.stringify(cart));updateCart();">×</button></span>
+          </div>`).join('')
+        : '<p style="color:var(--muted);">السلة فارغة حالياً.</p>';
+
+      if (paymentMethod.includes('تقسيط') && total > 0) {
+        const months = Number(document.getElementById('months').value);
+        const down = Math.round(total * 0.2);
+        const monthly = Math.round((total - down) / months);
+        document.getElementById('monthly-calc').textContent = `دفعة أولى (20%): $${down.toLocaleString()} | القسط: $${monthly.toLocaleString()} / شهر`;
+      }
+    }
+
+    function checkout() {
+      if (!cart.length) return showToast('أضف منتجاً أو خدمة أولاً');
+      const name = document.getElementById('c-name').value.trim() || 'عميل المتجر';
+      const phone = document.getElementById('c-phone').value.trim() || 'غير مدخل';
+      const rawSubtotal = cart.reduce((s, x) => s + x.price * x.qty, 0);
+      const afterDiscount = Math.round(rawSubtotal * (1 - discountRate));
+      const total = afterDiscount + Math.round(afterDiscount * 0.05);
+      const ref = 'NBR-' + Math.floor(100000 + Math.random() * 900000);
+      const box = document.getElementById('receipt-box');
+      box.style.display = 'block';
+      box.innerHTML = `
+        <strong>تم تسجيل الطلب بنجاح (وضع تجريبي مجاني)</strong><br/>
+        رقم المرجع: <b>${ref}</b> • العميل: ${name} (${phone})<br/>
+        طريقة الدفع: ${paymentMethod}<br/>
+        الإجمالي: $${total.toLocaleString()}<br/>
+        <button class="btn btn-gold" style="margin-top:10px;" onclick="window.print()">طباعة الإيصال</button>
+      `;
+      cart = [];
+      discountRate = 0;
+      localStorage.setItem('nibras_cart_v1', '[]');
+      updateCart();
+    }
+
+    renderGrid(devices, 'grid-devices');
+    renderGrid(accessories, 'grid-accessories');
+    renderGrid(services, 'grid-services');
+    updateCart();
+  </script>
+</body>
+</html>
